@@ -1,0 +1,22 @@
+{
+  "note": "Sample homography calibration (pixels -> world meters) for a 1280x720 junction view. Replace by running: python -m src.calibrate --video data/videos/your_video.mp4",
+  "src_points_px": [
+    [412.0, 580.0],
+    [905.0, 566.0],
+    [1010.0, 700.0],
+    [330.0, 720.0]
+  ],
+  "dst_points_m": [
+    [0.0, 0.0],
+    [6.0, 0.0],
+    [6.0, 3.0],
+    [0.0, 3.0]
+  ],
+  "reference_source": "Sample 6 m x 3 m zebra crossing (placeholder - replace with real measurement or Google Maps measure tool)",
+  "homography": [
+    [0.011906558334077406, -0.002916455167360257, -3.2140212423368854],
+    [0.0005926843764501643, -0.020876496424737126, 11.864178113143832],
+    [0.0001815095367418802, -0.0014839468941328305, 1.0]
+  ],
+  "image_size": [1280, 720]
+}

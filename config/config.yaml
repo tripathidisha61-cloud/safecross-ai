@@ -1,0 +1,104 @@
+# SafeCross AI Configuration
+# All thresholds and assumptions live here so they can be tuned without changing code.
+
+seed: 42
+
+video:
+  fps_override: null                  # null = read FPS from video metadata
+  start_time: "2026-01-15 17:30:00"   # Wall-clock timestamp of frame 0 (YYYY-MM-DD HH:MM:SS)
+  vid_stride: 1                       # Run detector every Nth frame (2 speeds up CPU inference)
+  max_width: 1920                     # Downscale frames wider than this before inference
+  gps:                                # Optional junction coordinates for Folium map view
+    lat: 12.9716
+    lon: 77.5946
+    name: "Junction 1 (Sample Coordinates)"
+
+model:
+  weights: yolov8m.pt                 # yolov8n/s/m/l/x.pt
+  imgsz: 960                          # 960 or 1280 helps detect distant/small pedestrians
+  conf: 0.35
+  iou: 0.50
+  half: false                         # Set true on CUDA GPU for FP16 inference
+  tracker: bytetrack.yaml             # bytetrack.yaml or botsort.yaml (avoid ReID for privacy)
+  classes: [0, 1, 2, 3, 5, 7]         # COCO: person, bicycle, car, motorcycle, bus, truck
+
+tracking:
+  min_track_frames: 10                # Drop very short noisy tracks
+  min_box_height_px: 18               # Drop tiny distant boxes
+  max_gap_frames: 3                   # Linearly interpolate gaps <= this many frames
+  velocity_window_s: 0.5              # Regression window in seconds (FPS-independent)
+  smoothing_method: regression        # regression | moving_avg | savgol
+  stationary_speed_ms: 0.3            # Below this speed, object is treated as stopped
+  rider_overlap_threshold: 0.5        # Exclude person if >50% inside a motorcycle/bicycle box
+
+calibration:
+  file: config/calib_junction1.json
+  roi_m: [[-6, -4], [16, -4], [16, 12], [-6, 12]]   # Analysis polygon in world meters
+
+near_miss:
+  ttc_threshold: 2.0                  # Seconds (literature often uses 1.5 s for serious conflicts)
+  dist_threshold: 8.0                 # Meters (center-to-center filter)
+  cpa_threshold: 1.5                  # Meters (predicted closest point of approach)
+  min_vehicle_speed: 1.5              # m/s (~5.4 km/h); ignores parked/crawling vehicles
+  min_closing_speed: 0.1              # m/s; ignores near-zero closing speeds
+  min_duration_s: 0.3                 # Suppress single-frame glitches
+  close_gap_s: 1.0                    # Hysteresis gap before closing an active event
+  cooldown_s: 3.0                     # Prevent duplicate events for the same pair
+  turning_heading_deg: 25.0           # Heading change over ~2 s to tag a turning vehicle
+  hard_braking_ms2: 3.0               # Deceleration threshold for evasive-action proxy
+  ped_reversal_deg: 100.0             # Pedestrian heading reversal over ~1 s (evasive proxy)
+  ped_reversal_min_speed_ms: 0.5      # Ignore jitter on nearly stationary pedestrians
+  outside_crossing_min_s: 0.5         # Duration outside marked crossings to flag jaywalking
+  clip_pre_s: 3.0                     # Seconds before event start
+  clip_post_s: 3.0                    # Seconds after event end
+  ped_radius_m: 0.4
+  vehicle_radii_m:                    # Approximate half-width/effective radius in meters
+    bicycle: 0.5
+    motorcycle: 0.6
+    car: 1.0
+    bus: 1.6
+    truck: 1.6
+
+privacy:
+  blur_clips: true                    # Blur upper person box (face) and lower vehicle box (plate)
+  blur_kernel: 25                     # Odd integer for Gaussian blur kernel size
+  export_reencode_h264: true          # Re-encode clips with ffmpeg libx264 for browser playback
+
+scoring:
+  ttc_weight: 0.6                     # Severity = ttc_weight * s_ttc + dist_weight * s_dist
+  dist_weight: 0.4
+  vehicle_weight:                     # Documented heuristic weights
+    truck: 1.0
+    bus: 1.0
+    car: 0.8
+    motorcycle: 0.6
+    bicycle: 0.3
+  night_hours: [18, 6]                # [start_hour, end_hour) treated as night/dark hours
+  night_factor: 1.2                   # Multiplier for night events
+
+recommendation:
+  min_events_for_rec: 5
+  high_speed_kmh: 30.0                # Documented benchmark for urban pedestrian crossing
+  low_ttc_s: 1.5
+  night_share_threshold: 0.50
+  turning_share_threshold: 0.40
+  outside_crossing_share_threshold: 0.40
+  red_signal_share_threshold: 0.30
+
+# Named zones in world coordinates (meters), matching calibration frame.
+zones:
+  crossing_A: [[-1, 0], [7, 0], [7, 3.5], [-1, 3.5]]
+  left_turn: [[-6, 3.5], [1, 3.5], [1, 10], [-6, 10]]
+  midblock: [[7, 0], [15, 0], [15, 4], [7, 4]]
+  crossing_B: [[1, 7], [9, 7], [9, 10.5], [1, 10.5]]
+
+# Polygons representing marked pedestrian crossings (used for outside-crossing detection)
+marked_crossings:
+  - crossing_A
+  - crossing_B
+
+# Optional road polygon (if omitted, calibration.roi_m is used)
+road_polygon: [[-6, -2], [16, -2], [16, 11], [-6, 11]]
+
+# Optional known signal schedule or manual tag file (leave empty if unavailable)
+signal_schedule: []

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+
+# Model weights
+*.pt
+*.onnx
+*.engine
+
+# Data & large video files
+data/videos/*.mp4
+data/videos/*.avi
+data/videos/*.mov
+data/videos/*.mkv
+!data/videos/.gitkeep
+
+# Generated outputs
+results/clips/*.mp4
+results/*.csv
+results/*.json
+!results/clips/.gitkeep
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
