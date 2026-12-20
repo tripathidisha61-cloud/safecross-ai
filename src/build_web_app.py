@@ -65,7 +65,7 @@ def build_interactive_dashboard(
 <title>SafeCross AI — Preventive Pedestrian Safety Platform</title>
 <style>
   :root {{
-    --bg: #070d18;
+    --bg: #0b1120;
     --panel: #0f172a;
     --panel-2: #162238;
     --border: #243550;
@@ -81,13 +81,13 @@ def build_interactive_dashboard(
   body {{
     margin: 0;
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background: radial-gradient(circle at top right, #0e1d36 0%, var(--bg) 52%);
+    background: var(--bg);
     color: var(--text);
   }}
   header {{
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 12px; padding: 15px 24px;
-    background: rgba(11, 18, 32, 0.92); backdrop-filter: blur(8px);
+    background: var(--panel);
     border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
   }}
   header h1 {{ margin: 0; font-size: 21px; display: flex; align-items: center; gap: 10px; }}
@@ -134,7 +134,7 @@ def build_interactive_dashboard(
     gap: 12px; margin-bottom: 16px;
   }}
   .kpi {{
-    background: linear-gradient(180deg, #111c33, var(--panel));
+    background: var(--panel);
     border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px;
   }}
   .kpi .lbl {{ font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }}
@@ -245,7 +245,7 @@ def build_interactive_dashboard(
 
 <div class="layout">
   <div id="synthBanner" class="banner hidden">
-    <strong>Synthetic Demo Data Active:</strong> Loaded from <code>--demo-synthetic</code> (<code>is_synthetic=True</code>) using real TTC/CPA/DRAC/PET math and synchronized trajectory replays. Upload your own <code>results/events.csv</code> on the left to inspect real CCTV runs — never cite synthetic numbers as real-world validation.
+    <strong>Demo data (synthetic):</strong> Loaded automatically from <code>--demo-synthetic</code> (<code>is_synthetic=True</code>) using real TTC/CPA/DRAC/PET math and trajectory replays. Upload your own <code>events.csv</code> on the left for real CCTV runs — never cite synthetic numbers as real-world results.
   </div>
 
   <aside>
@@ -306,6 +306,19 @@ def build_interactive_dashboard(
 
     <!-- TAB 1: OVERVIEW -->
     <section id="tab-overview">
+      <div class="card">
+        <p style="margin:0 0 12px;font-size:13.5px;line-height:1.65;color:var(--text);">
+          SafeCross AI analyses existing CCTV footage to spot pedestrian–vehicle near-misses before a crash happens.<br/>
+          It maps ground pixels to metres, computes TTC, CPA, DRAC, and PET, and ranks the riskiest zones per 100 crossings.<br/>
+          Every flagged event includes an interactive trajectory replay and evidence-backed infrastructure fix suggestions.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="switchTab('events')">Live replay</button>
+          <button class="btn" onclick="switchTab('hotspots')">Hotspots</button>
+          <button class="btn" onclick="switchTab('recs')">Fixes</button>
+        </div>
+      </div>
+
       <div class="grid-3">
         <div class="stat-card">
           <div class="muted">INDIA · MoRTH 2023</div>
@@ -338,9 +351,9 @@ def build_interactive_dashboard(
           <div class="pipe-step">9. Rules &amp; Brief<span>recommend / report</span></div>
         </div>
         <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="switchTab('events')">Watch Animated Near-Miss Replay →</button>
-          <button class="btn" onclick="switchTab('hotspots')">Explore Hotspot Heatmap →</button>
-          <button class="btn" onclick="switchTab('recs')">View Ranked Fix List →</button>
+          <button class="btn btn-primary" onclick="switchTab('events')">Live replay</button>
+          <button class="btn" onclick="switchTab('hotspots')">Hotspots</button>
+          <button class="btn" onclick="switchTab('recs')">Fixes</button>
         </div>
       </div>
 
@@ -597,7 +610,7 @@ function initRunMeta() {{
   document.getElementById("runMeta").innerHTML =
     `Video: <code>${{s.video || "loaded CSV"}}</code><br/>` +
     `Tracks: <strong>${{s.num_tracks ?? "—"}}</strong> · Events: <strong>${{rawEvents.length}}</strong><br/>` +
-    `Mode: <strong>${{s.is_synthetic ? "synthetic demo" : "real / custom"}}</strong>`;
+    `Mode: <strong>${{s.is_synthetic ? "Demo data (synthetic)" : "real / custom"}}</strong>`;
   document.getElementById("synthBanner").classList.toggle(
     "hidden",
     !(rawEvents.some(e => e.is_synthetic) || s.is_synthetic)
